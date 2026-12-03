@@ -47,13 +47,14 @@ lfs-gtm itself does not import LFS; the shop's views and templates connect the t
 
 ## Consent Mode
 
-`{% gtm_script %}` defines `dataLayer` and `gtag()`, sets the Consent Mode defaults (analytics and advertising
-`denied`, `wait_for_update: 500`) and loads the container.
+`{% gtm_script %}` defines `dataLayer` and `gtag()`, sets the Consent Mode defaults (`analytics_storage`,
+`ad_storage`, `ad_user_data` and `ad_personalization` `denied`, `wait_for_update: 500`) and loads the container.
 
 `lfs_gtm/lfs_gtm_consent.js` listens to the browser event `lfs:consent-changed` that lfs-cookie-consent fires when a
 visitor saves a choice, and on every page load once a choice is stored. It then
 
-- calls `gtag('consent', 'update', {analytics_storage, ad_storage})`,
+- calls `gtag('consent', 'update', {analytics_storage, ad_storage, ad_user_data, ad_personalization})`; the three
+  ad signals follow the advertising choice,
 - pushes `analytics_consent_granted` / `analytics_consent_denied` and `advertising_consent_granted` /
   `advertising_consent_denied` to the `dataLayer`,
 - deletes the Google Analytics or Ads cookies of a category the visitor declined.

@@ -56,9 +56,13 @@
         }
 
         if (typeof gtag === 'function') {
+            // Consent Mode v2: Google Ads uses EEA data only with ad_user_data and ad_personalization granted.
+            const ads = detail.advertising ? 'granted' : 'denied';
             gtag('consent', 'update', {
                 analytics_storage: detail.analytics ? 'granted' : 'denied',
-                ad_storage: detail.advertising ? 'granted' : 'denied',
+                ad_storage: ads,
+                ad_user_data: ads,
+                ad_personalization: ads,
             });
         }
 
