@@ -112,7 +112,8 @@ The GA4 events follow Google's recommended e-commerce events:
 | `view_item`, `add_to_cart`, `begin_checkout` | `currency`, `value`, `items` |
 | `purchase` | `transaction_id`, `currency`, `value`, `tax`, `shipping`, `items` |
 
-Each item has `item_id` (the SKU), `item_name`, `price` and `quantity`. For a category list `item_list_id` is the
+Each item has `item_id` (the SKU), `item_name`, `price` and `quantity`, and `item_category` (the name of the
+product's first category) when the shop knows it (LFS 1.3 and later). For a category list `item_list_id` is the
 category's slug and `item_list_name` its name; for search results they are `search` and the search term.
 
 ## Set up the GTM container
