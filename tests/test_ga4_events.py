@@ -1,3 +1,5 @@
+import pytest
+
 from lfs_gtm.ga4_events import (
     build_ga4_add_to_cart,
     build_ga4_begin_checkout,
@@ -134,3 +136,35 @@ def test_build_ga4_view_item_maps_snapshot():
 def test_build_ga4_view_item_returns_none_for_empty_snapshot():
     assert build_ga4_view_item(None) is None
     assert build_ga4_view_item({"currency": "EUR", "value": 0, "line_items": []}) is None
+
+
+@pytest.mark.parametrize(
+    "build",
+    [
+        build_ga4_add_to_cart,
+        build_ga4_begin_checkout,
+        build_ga4_purchase,
+        build_ga4_view_item,
+        build_ga4_view_item_list,
+    ],
+)
+def test_items_carry_the_category_and_leave_it_out_when_unknown(build):
+    """GA4 reports by item category; a product without category (or an older LFS) sends no empty value."""
+    snapshot = {
+        "order_id": "1",
+        "list_id": "x",
+        "list_name": "y",
+        "value": 30.0,
+        "tax": 0,
+        "shipping": 0,
+        "line_items": [
+            {"sku": "sku-1", "name": "Deck board", "category": "Decking", "price": 10.0, "quantity": 1},
+            {"sku": "sku-2", "name": "Gift card", "category": None, "price": 10.0, "quantity": 1},
+            {"sku": "sku-3", "name": "Old snapshot", "price": 10.0, "quantity": 1},
+        ],
+    }
+
+    items = build(snapshot)["ecommerce"]["items"]
+
+    assert [item.get("item_category") for item in items] == ["Decking", None, None]
+    assert ["item_category" in item for item in items] == [True, False, False]
