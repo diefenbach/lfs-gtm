@@ -1,6 +1,8 @@
 import pytest
 
 from lfs_gtm.ga4_events import (
+    build_ga4_add_payment_info,
+    build_ga4_add_shipping_info,
     build_ga4_add_to_cart,
     build_ga4_begin_checkout,
     build_ga4_purchase,
@@ -168,3 +170,36 @@ def test_items_carry_the_category_and_leave_it_out_when_unknown(build):
 
     assert [item.get("item_category") for item in items] == ["Decking", None, None]
     assert ["item_category" in item for item in items] == [True, False, False]
+
+
+SHIPPING_PAYMENT = {
+    "currency": "EUR",
+    "value": 30.0,
+    "shipping_method": "Spedition",
+    "payment_method": "PayPal",
+    "line_items": [{"sku": "sku-1", "name": "Deck board", "category": "Decking", "price": 10.0, "quantity": 3}],
+}
+
+
+def test_add_shipping_info_and_add_payment_info_carry_the_chosen_methods():
+    shipping = build_ga4_add_shipping_info(SHIPPING_PAYMENT)
+    payment = build_ga4_add_payment_info(SHIPPING_PAYMENT)
+
+    assert shipping["event"] == "add_shipping_info"
+    assert shipping["ecommerce"]["shipping_tier"] == "Spedition"
+    assert payment["event"] == "add_payment_info"
+    assert payment["ecommerce"]["payment_type"] == "PayPal"
+    for event in (shipping, payment):
+        assert (event["ecommerce"]["currency"], event["ecommerce"]["value"]) == ("EUR", 30.0)
+        assert [(i["item_id"], i["item_category"], i["quantity"]) for i in event["ecommerce"]["items"]] == [
+            ("sku-1", "Decking", 3)
+        ]
+
+
+def test_an_unknown_method_is_left_out_and_an_empty_cart_sends_nothing():
+    snapshot = dict(SHIPPING_PAYMENT, shipping_method=None, payment_method=None)
+
+    assert "shipping_tier" not in build_ga4_add_shipping_info(snapshot)["ecommerce"]
+    assert "payment_type" not in build_ga4_add_payment_info(snapshot)["ecommerce"]
+    assert build_ga4_add_shipping_info(None) is None
+    assert build_ga4_add_payment_info(dict(SHIPPING_PAYMENT, line_items=[])) is None

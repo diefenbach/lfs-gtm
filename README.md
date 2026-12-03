@@ -90,9 +90,10 @@ The e-commerce events, each in the template LFS renders for that page:
 | `lfs/catalog/product_base.html` | `{% view_item_script product_tracking %}` | `view_item` | when the product page loads, for the variant shown |
 | `lfs/cart/cart.html` | `{% added_to_cart_script added_to_cart_tracking %}` | `add_to_cart` | once after a product was added to the cart |
 | `lfs/checkout/new_addresses.html` | `{% begin_checkout_script begin_checkout_tracking %}` | `begin_checkout` | once when the checkout starts (GET of the address step) |
+| `lfs/checkout/new_check_and_pay.html` | `{% shipping_payment_info_script shipping_payment_tracking %}` | `add_shipping_info`, `add_payment_info` | once on check-and-pay after the shipping and payment step was sent (needs LFS 1.4) |
 | `lfs/checkout/thank_you_page.html` | `{% purchase_script order_tracking %}` | `purchase` | once on the thank-you page after an order |
 
-`add_to_cart`, `begin_checkout` and `purchase` fire once per action: LFS stores the snapshot in the session where the
+`add_to_cart`, `begin_checkout`, `add_shipping_info`, `add_payment_info` and `purchase` fire once per action: LFS stores the snapshot in the session where the
 action happens (adding to the cart, "Checkout", placing the order) and takes it out on the page that shows the
 result, so reloading that page does not count the action again. `view_item` and `view_item_list` fire on every page
 load.
@@ -110,6 +111,8 @@ The GA4 events follow Google's recommended e-commerce events:
 |---|---|
 | `view_item_list` | `item_list_id`, `item_list_name`, `currency`, `value`, `items` |
 | `view_item`, `add_to_cart`, `begin_checkout` | `currency`, `value`, `items` |
+| `add_shipping_info` | `currency`, `value`, `shipping_tier` (name of the shipping method), `items` |
+| `add_payment_info` | `currency`, `value`, `payment_type` (name of the payment method), `items` |
 | `purchase` | `transaction_id`, `currency`, `value`, `tax`, `shipping`, `items` |
 
 Each item has `item_id` (the SKU), `item_name`, `price` and `quantity`, and `item_category` (the name of the

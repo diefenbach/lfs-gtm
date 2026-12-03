@@ -1,8 +1,11 @@
 from django import template
 from django.conf import settings
 from django.template.loader import render_to_string
+from django.utils.safestring import mark_safe
 
 from lfs_gtm.ga4_events import (
+    build_ga4_add_payment_info,
+    build_ga4_add_shipping_info,
     build_ga4_add_to_cart,
     build_ga4_begin_checkout,
     build_ga4_purchase,
@@ -66,3 +69,13 @@ def begin_checkout_script(context, snapshot=None):
 def purchase_script(context, snapshot=None):
     event = build_ga4_purchase(snapshot)
     return datalayer_push(context, event=event, element_id="purchase-event")
+
+
+@register.simple_tag(takes_context=True)
+def shipping_payment_info_script(context, snapshot=None):
+    """Push add_shipping_info and add_payment_info; the shop chooses shipping and payment on one page."""
+    shipping = datalayer_push(
+        context, event=build_ga4_add_shipping_info(snapshot), element_id="add-shipping-info-event"
+    )
+    payment = datalayer_push(context, event=build_ga4_add_payment_info(snapshot), element_id="add-payment-info-event")
+    return mark_safe(shipping + payment)

@@ -96,3 +96,21 @@ def test_purchase_script_renders_from_snapshot():
     assert 'id="purchase-event"' in html
     assert "purchase" in html
     assert "ORD-1" in html
+
+
+@pytest.mark.django_db
+def test_shipping_payment_info_script_pushes_both_events():
+    tpl = Template("{% load lfs_gtm_tags %}{% shipping_payment_info_script snapshot %}")
+    snapshot = {
+        "currency": "EUR",
+        "value": 10.0,
+        "shipping_method": "Spedition",
+        "payment_method": "PayPal",
+        "line_items": [{"sku": "sku-1", "name": "Product 1", "price": 10.0, "quantity": 1}],
+    }
+    with override_settings(GTM_ID="GTM-UNITTEST"):
+        html = tpl.render(Context({"snapshot": snapshot}))
+        empty = tpl.render(Context({"snapshot": None}))
+    assert 'id="add-shipping-info-event"' in html and '"shipping_tier": "Spedition"' in html
+    assert 'id="add-payment-info-event"' in html and '"payment_type": "PayPal"' in html
+    assert empty.strip() == ""
