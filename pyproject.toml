@@ -1,6 +1,6 @@
 [project]
 name = "lfs-gtm"
-version = "1.0.0"
+version = "1.1.0"
 description = "Google Tag Manager and Consent Mode adapter for Django (pairs with lfs-cookie-consent)"
 authors = [
     { name = "Kai Diefenbach", email = "kai.diefenbach@iqpp.de" }
