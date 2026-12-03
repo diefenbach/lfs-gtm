@@ -1,5 +1,42 @@
 """Map tracker-neutral shop snapshots to GA4 dataLayer event payloads."""
 
+from __future__ import annotations
+
+from typing import TypedDict
+
+
+class _SnapshotLine(TypedDict, total=False):
+    """One line of an LFS tracking snapshot; ``category`` is missing in snapshots of LFS 1.2 and older."""
+
+    sku: str
+    name: str
+    category: str | None
+    price: float
+    quantity: float
+
+
+class _GA4Item(TypedDict, total=False):
+    """One entry of the ``items`` list of a GA4 ecommerce event."""
+
+    item_id: str
+    item_name: str
+    item_category: str
+    price: float
+    quantity: float
+
+
+def _ga4_item(line: _SnapshotLine) -> _GA4Item:
+    """Map one snapshot line to a GA4 item; the category only when the shop knows it (LFS 1.2 sends none)."""
+    item: _GA4Item = {
+        "item_id": line["sku"],
+        "item_name": line["name"],
+        "price": line["price"],
+        "quantity": line["quantity"],
+    }
+    if line.get("category"):
+        item["item_category"] = line["category"]
+    return item
+
 
 def build_ga4_add_to_cart(snapshot):
     """
@@ -8,15 +45,7 @@ def build_ga4_add_to_cart(snapshot):
     if not snapshot or not snapshot.get("line_items"):
         return None
 
-    items = [
-        {
-            "item_id": line["sku"],
-            "item_name": line["name"],
-            "price": line["price"],
-            "quantity": line["quantity"],
-        }
-        for line in snapshot.get("line_items", [])
-    ]
+    items = [_ga4_item(line) for line in snapshot.get("line_items", [])]
 
     return {
         "event": "add_to_cart",
@@ -35,15 +64,7 @@ def build_ga4_view_item(snapshot):
     if not snapshot or not snapshot.get("line_items"):
         return None
 
-    items = [
-        {
-            "item_id": line["sku"],
-            "item_name": line["name"],
-            "price": line["price"],
-            "quantity": line["quantity"],
-        }
-        for line in snapshot.get("line_items", [])
-    ]
+    items = [_ga4_item(line) for line in snapshot.get("line_items", [])]
 
     return {
         "event": "view_item",
@@ -62,15 +83,7 @@ def build_ga4_view_item_list(snapshot):
     if not snapshot or not snapshot.get("line_items"):
         return None
 
-    items = [
-        {
-            "item_id": line["sku"],
-            "item_name": line["name"],
-            "price": line["price"],
-            "quantity": line["quantity"],
-        }
-        for line in snapshot.get("line_items", [])
-    ]
+    items = [_ga4_item(line) for line in snapshot.get("line_items", [])]
 
     return {
         "event": "view_item_list",
@@ -91,15 +104,7 @@ def build_ga4_begin_checkout(snapshot):
     if not snapshot or not snapshot.get("line_items"):
         return None
 
-    items = [
-        {
-            "item_id": line["sku"],
-            "item_name": line["name"],
-            "price": line["price"],
-            "quantity": line["quantity"],
-        }
-        for line in snapshot.get("line_items", [])
-    ]
+    items = [_ga4_item(line) for line in snapshot.get("line_items", [])]
 
     return {
         "event": "begin_checkout",
@@ -118,15 +123,7 @@ def build_ga4_purchase(snapshot):
     if not snapshot or not snapshot.get("order_id"):
         return None
 
-    items = [
-        {
-            "item_id": line["sku"],
-            "item_name": line["name"],
-            "price": line["price"],
-            "quantity": line["quantity"],
-        }
-        for line in snapshot.get("line_items", [])
-    ]
+    items = [_ga4_item(line) for line in snapshot.get("line_items", [])]
 
     return {
         "event": "purchase",
