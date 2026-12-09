@@ -2,6 +2,7 @@
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.template import Context, Template
 from django.urls import reverse
 
@@ -51,6 +52,15 @@ def test_saving_stores_the_container_id_and_the_next_page_uses_it(admin_client):
     assert "Google Tag Manager settings have been saved." in response.content.decode()
     assert GtmSettings.objects.get().container_id == "GTM-NEW42"
     assert "'dataLayer','GTM-NEW42');" in render_gtm_script()
+
+
+def test_saving_clears_the_shops_caches_so_cached_pages_get_the_new_container(admin_client, container_id):
+    """Pages and fragments LFS cached still hold the old container; LFS drops them on shop_changed."""
+    cache.set("cached-page-with-the-old-container", "GTM-UNITTEST")
+
+    admin_client.post(TAB_URL, {"container_id": "GTM-OTHER"})
+
+    assert cache.get("cached-page-with-the-old-container") is None
 
 
 def test_saving_changes_an_entered_container_id(admin_client, container_id):
