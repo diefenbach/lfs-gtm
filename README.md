@@ -15,7 +15,7 @@ pip install lfs-gtm
 ```
 
 This installs lfs-cookie-consent as well: without a consent banner GTM never gets consent. Add both apps, `lfs_gtm`
-after `lfs_cookie_consent`, and your container ID:
+after `lfs_cookie_consent`, and run the migrations:
 
 ```python
 INSTALLED_APPS = [
@@ -23,14 +23,23 @@ INSTALLED_APPS = [
     "lfs_cookie_consent",
     "lfs_gtm",
 ]
-
-GTM_ID = "GTM-XXXXXXX"
 ```
 
-Without `GTM_ID` none of the tags renders anything, so a shop can install the app and switch GTM on per environment.
+```sh
+python manage.py migrate lfs_gtm
+```
+
+Then enter your container ID (`GTM-XXXXXXX`) in the shop management under **Shop → Google Tag Manager** and save.
+Until a container ID is entered none of the tags renders anything; emptying the field switches GTM off again.
 
 With [lfs-theme](https://github.com/diefenbach/lfs-theme) that is all: the theme includes every tag below when
 `lfs_gtm` is installed. With your own theme, add the tags as described in [Templates](#templates).
+
+## Upgrading from 1.x
+
+`GTM_ID` is no longer read. The migration `lfs_gtm.0002_copy_gtm_id_setting` copies it once into the default shop,
+so a live shop keeps tracking; check the ID in Shop → Google Tag Manager, then remove `GTM_ID` from your settings.
+lfs-gtm now needs django-lfs 1.14 (Python 3.12, Django 5.2).
 
 ## How it works
 
@@ -43,11 +52,12 @@ pushes it to the `dataLayer`. GTM then fires the GA4 tags you configured for the
 LFS view → snapshot in the template context → lfs-gtm tag → dataLayer.push → GTM trigger → GA4 tag
 ```
 
-lfs-gtm itself does not import LFS; the shop's views and templates connect the two. Empty snapshots render nothing.
+lfs-gtm reads the container ID from the shop (model `GtmSettings`, cached until the tab saves it again); the shop's
+views and templates hand it the snapshots. Empty snapshots render nothing.
 
 ## Consent Mode
 
-`{% gtm_script %}` defines `dataLayer` and `gtag()`, sets the Consent Mode defaults (`analytics_storage`,
+`{% gtm_script %}` (or `{% gtm_script "GTM-XXXXXXX" %}` for another container than the shop's) defines `dataLayer` and `gtag()`, sets the Consent Mode defaults (`analytics_storage`,
 `ad_storage`, `ad_user_data` and `ad_personalization` `denied`, `wait_for_update: 500`) and loads the container.
 
 `lfs_gtm/lfs_gtm_consent.js` listens to the browser event `lfs:consent-changed` that lfs-cookie-consent fires when a
@@ -128,7 +138,7 @@ In Google Tag Manager, for each event name above:
 2. A GA4 event tag that sends the `ecommerce` data of the push (`items`, `value`, `currency`, `transaction_id`, …).
 3. Consent: let the tags respect Consent Mode; the `*_consent_*` events can serve as additional triggers.
 
-Checklist: `GTM_ID` set · base template in the order above · a trigger and GA4 tag per event · consent settings in
+Checklist: container ID entered in Shop → Google Tag Manager · base template in the order above · a trigger and GA4 tag per event · consent settings in
 GTM match the categories of the banner.
 
 ## Adding an event
@@ -144,6 +154,7 @@ GTM match the categories of the banner.
 ```sh
 uv sync --group test
 uv run pytest
+uvx ruff check . && uvx ruff format --check .
 ```
 
 The tests of the snapshots and of where the events fire are in django-lfs (`lfs/catalog/tests/test_product_tracking.py`,

@@ -1,0 +1,23 @@
+HISTORY
+=======
+
+Unreleased
+==========
+
+Breaking
+
+* The container ID is no longer read from the setting ``GTM_ID``. It is entered in the shop management under
+  Shop → Google Tag Manager and stored for the shop (model ``GtmSettings``). Without a container ID none of the tags
+  renders anything.
+
+Upgrading
+
+* Requires django-lfs 1.14 (shop tabs of add-ons), and with it Python 3.12 and Django 5.2.
+* Run ``python manage.py migrate lfs_gtm``. The migration copies ``GTM_ID`` once into the default shop, so a live
+  shop keeps tracking; check the ID in the new tab, then remove ``GTM_ID`` from your settings.
+
+Added
+
+* "Google Tag Manager" tab on the shop management page to enter the container ID (``GTM-`` followed by capital
+  letters and digits; empty switches GTM off), also in Django's admin. German translation.
+* The container ID is cached; saving the tab clears the cache, so the next page loads the new container.

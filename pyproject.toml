@@ -8,9 +8,11 @@ authors = [
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-requires-python = ">=3.8,<3.14"
+requires-python = ">=3.12,<3.15"
 dependencies = [
-    "Django>=3.2,<6.0",
+    "Django>=5.2,<6.0",
+    # The container ID is stored for the LFS shop and entered in a tab of its management (shop tabs: LFS 1.14).
+    "django-lfs>=1.14,<2",
     # Without a consent banner GTM never gets consent, so it comes along.
     "lfs-cookie-consent>=2.0,<3",
 ]
@@ -29,7 +31,11 @@ test = [
 DJANGO_SETTINGS_MODULE = "tests.test_project.settings"
 pythonpath = [".", "src"]
 
+[tool.ruff]
+line-length = 120
+extend-exclude = ["src/lfs_gtm/migrations"]
+
 # Only what belongs to the package: the local notes (recaps/, todos/) and caches stay out of the sdist.
 [tool.hatch.build.targets.sdist]
-include = ["src/lfs_gtm", "tests", "README.md", "LICENSE", "pyproject.toml"]
+include = ["src/lfs_gtm", "tests", "README.md", "HISTORY.txt", "LICENSE", "pyproject.toml"]
 exclude = ["__pycache__", "*.pyc"]
