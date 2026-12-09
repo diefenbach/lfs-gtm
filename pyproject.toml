@@ -37,5 +37,5 @@ extend-exclude = ["src/lfs_gtm/migrations"]
 
 # Only what belongs to the package: the local notes (recaps/, todos/) and caches stay out of the sdist.
 [tool.hatch.build.targets.sdist]
-include = ["src/lfs_gtm", "tests", "README.md", "LICENSE", "pyproject.toml"]
+include = ["src/lfs_gtm", "tests", "README.md", "HISTORY.txt", "LICENSE", "pyproject.toml"]
 exclude = ["__pycache__", "*.pyc"]
