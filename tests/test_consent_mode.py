@@ -8,7 +8,6 @@ from pathlib import Path
 
 import pytest
 from django.template import Context, Template
-from django.test import override_settings
 
 CONSENT_JS = Path(__file__).resolve().parent.parent / "src/lfs_gtm/static/lfs_gtm/lfs_gtm_consent.js"
 
@@ -40,10 +39,8 @@ def consent_updates(analytics: bool, advertising: bool) -> list[dict[str, str]]:
     return [args[2] for args in json.loads(out.stdout) if args[:2] == ["consent", "update"]]
 
 
-@pytest.mark.django_db
-def test_default_denies_user_data_and_personalisation_for_ads():
-    with override_settings(GTM_ID="GTM-UNITTEST"):
-        html = Template("{% load lfs_gtm_tags %}{% gtm_script %}").render(Context())
+def test_default_denies_user_data_and_personalisation_for_ads(container_id):
+    html = Template("{% load lfs_gtm_tags %}{% gtm_script %}").render(Context())
     default = dict(re.findall(r"'(\w+)': '(granted|denied)'", html))
 
     assert default["ad_storage"] == "denied"
