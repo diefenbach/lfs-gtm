@@ -1,11 +1,10 @@
 # lfs-gtm
 
 Google Tag Manager for [LFS](https://github.com/diefenbach/django-lfs) shops: loads the GTM container with Google
-Consent Mode v2, applies the visitor's choice from [lfs-cookie-consent](https://github.com/diefenbach/lfs_cookie_consent),
-and pushes the GA4 e-commerce events of the shop (`view_item_list`, `view_item`, `add_to_cart`, `begin_checkout`,
+Consent Mode v2, applies the visitor's choice from LFS's cookie banner, and pushes the GA4 e-commerce events of the shop (`view_item_list`, `view_item`, `add_to_cart`, `begin_checkout`,
 `purchase`) to the `dataLayer`.
 
-What it does not do: the cookie banner (that is lfs-cookie-consent) and the configuration inside Google Tag Manager
+What it does not do: the cookie banner (that is part of LFS since 1.18, `lfs.cookie_consent`) and the configuration inside Google Tag Manager
 (triggers, GA4 tags), which you set up in your GTM container (see [Set up the GTM container](#set-up-the-gtm-container)).
 
 ## Installation
@@ -14,13 +13,11 @@ What it does not do: the cookie banner (that is lfs-cookie-consent) and the conf
 pip install lfs-gtm
 ```
 
-This installs lfs-cookie-consent as well: without a consent banner GTM never gets consent. Add both apps, `lfs_gtm`
-after `lfs_cookie_consent`, and run the migrations:
+Add the app and run the migrations:
 
 ```python
 INSTALLED_APPS = [
     # ...
-    "lfs_cookie_consent",
     "lfs_gtm",
 ]
 ```
@@ -32,8 +29,19 @@ python manage.py migrate lfs_gtm
 Then enter your container ID (`GTM-XXXXXXX`) in the shop management under **Shop → Google Tag Manager** and save.
 Until a container ID is entered none of the tags renders anything; emptying the field switches GTM off again.
 
-With [lfs-theme](https://github.com/diefenbach/lfs-theme) that is all: the theme includes every tag below when
-`lfs_gtm` is installed. With your own theme, add the tags as described in [Templates](#templates).
+lfs-gtm declares on its app configuration that Google Tag Manager needs consent for analytics
+(`lfs_consent`), so LFS shows its cookie banner and lists Google Tag Manager in the settings dialog. Without consent
+GTM gets no analytics or ad storage.
+
+With LFS's default theme that is all: the theme includes the banner and every tag below when `lfs_gtm` is installed.
+With your own theme, add the tags as described in [Templates](#templates).
+
+## Upgrading to django-lfs 1.18
+
+lfs-gtm now needs django-lfs 1.18, which shows the cookie consent banner itself. Remove `lfs_cookie_consent` from
+`INSTALLED_APPS` and lfs-cookie-consent from your requirements (django-lfs 1.18 refuses to start while it is installed,
+check `lfs.cookie_consent.E002`), and remove the banner lines from templates based on the default theme; the default
+theme includes the banner itself.
 
 ## Upgrading from 1.x
 
@@ -60,7 +68,7 @@ views and templates hand it the snapshots. Empty snapshots render nothing.
 `{% gtm_script %}` (or `{% gtm_script "GTM-XXXXXXX" %}` for another container than the shop's) defines `dataLayer` and `gtag()`, sets the Consent Mode defaults (`analytics_storage`,
 `ad_storage`, `ad_user_data` and `ad_personalization` `denied`, `wait_for_update: 500`) and loads the container.
 
-`lfs_gtm/lfs_gtm_consent.js` listens to the browser event `lfs:consent-changed` that lfs-cookie-consent fires when a
+`lfs_gtm/lfs_gtm_consent.js` listens to the browser event `lfs:consent-changed` that LFS's cookie banner fires when a
 visitor saves a choice, and on every page load once a choice is stored. It then
 
 - calls `gtag('consent', 'update', {analytics_storage, ad_storage, ad_user_data, ad_personalization})`; the three
@@ -73,21 +81,23 @@ The event's `detail` carries `necessary`, `analytics` and `advertising` (boolean
 
 ## Templates
 
-lfs-theme does this for you. In your own theme, the order in the base template matters: the consent adapter must
-listen before lfs-cookie-consent fires its first `lfs:consent-changed`.
+LFS's default theme does this for you. In your own theme, the order in the base template matters: the consent
+adapter must listen before LFS's banner script fires its first `lfs:consent-changed`. The banner's tags come with LFS
+(see "Cookie consent" in the LFS developer documentation):
 
 ```django
 {% load static lfs_cookie_consent_tags lfs_gtm_tags %}
+{% cookie_consent_needed as consent_needed %}
 <head>
     {% gtm_script %}
-    <link rel="stylesheet" href="{% static 'lfs_cookie_consent/lfs_cookie_consent.css' %}">
+    {% if consent_needed %}<link rel="stylesheet" href="{% static 'lfs_cookie_consent/lfs_cookie_consent.css' %}">{% endif %}
 </head>
 <body>
     {% gtm_noscript %}
     {% cookie_banner %}
     {% cookie_modal %}
     ...
-    <script defer src="{% static 'lfs_cookie_consent/lfs_cookie_consent.js' %}"></script>
+    {% if consent_needed %}<script defer src="{% static 'lfs_cookie_consent/lfs_cookie_consent.js' %}"></script>{% endif %}
     <script defer src="{% static 'lfs_gtm/lfs_gtm_consent.js' %}"></script>
 </body>
 ```

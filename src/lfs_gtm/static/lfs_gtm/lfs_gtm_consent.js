@@ -1,5 +1,5 @@
 /**
- * Listens for lfs:consent-changed from lfs_cookie_consent and applies
+ * Listens for lfs:consent-changed from LFS's cookie banner (lfs.cookie_consent) and applies
  * Google Consent Mode v2, GTM dataLayer events, and Google cookie cleanup.
  * Register listener synchronously (do not defer inside DOMContentLoaded).
  */
