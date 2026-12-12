@@ -1,4 +1,4 @@
-"""Settings for the add-on's tests: LFS with its required apps, plus lfs_cookie_consent and lfs_gtm."""
+"""Settings for the add-on's tests: LFS with its required apps (the cookie banner among them) and lfs_gtm."""
 
 from lfs.settings import LFS_APPS
 
@@ -9,7 +9,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}
 # A real cache, so the tests see that the container ID is cached and that saving the tab clears it.
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
-INSTALLED_APPS = [*LFS_APPS, "lfs_cookie_consent", "lfs_gtm"]
+INSTALLED_APPS = [*LFS_APPS, "lfs_gtm"]
 MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
