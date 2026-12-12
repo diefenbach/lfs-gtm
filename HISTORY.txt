@@ -1,6 +1,21 @@
 HISTORY
 =======
 
+Unreleased
+==========
+
+Upgrading
+
+* Requires django-lfs 1.18, which shows the cookie consent banner itself. Remove ``lfs_cookie_consent`` from
+  ``INSTALLED_APPS`` and lfs-cookie-consent from your requirements (django-lfs 1.18 refuses to start while it is
+  installed), and the banner lines from templates based on the default theme.
+
+Changed
+
+* lfs-gtm declares on its app configuration that Google Tag Manager needs consent for analytics, so LFS shows its
+  banner and lists Google Tag Manager in the settings dialog. lfs-cookie-consent is no longer a dependency.
+* The test settings no longer use django-compressor.
+
 1.3.0 (2026-12-09)
 ==================
 
