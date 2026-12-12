@@ -1,6 +1,6 @@
 [project]
 name = "lfs-gtm"
-version = "1.3.0"
+version = "1.4.0"
 description = "Google Tag Manager and Consent Mode adapter for LFS"
 authors = [
     { name = "Kai Diefenbach", email = "kai.diefenbach@iqpp.de" }
