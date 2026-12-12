@@ -12,8 +12,8 @@ requires-python = ">=3.12,<3.15"
 dependencies = [
     "Django>=5.2,<6.0",
     # The container ID is entered in a tab of the shop management (shop tabs: LFS 1.14); the cookie banner that
-    # gives GTM its consent is part of LFS since 1.18.
-    "django-lfs>=1.18,<2",
+    # gives GTM its consent is part of LFS since 1.18 (1.18.0 shipped without its templates).
+    "django-lfs>=1.18.1,<2",
 ]
 
 [build-system]

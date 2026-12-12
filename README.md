@@ -38,7 +38,7 @@ With your own theme, add the tags as described in [Templates](#templates).
 
 ## Upgrading to django-lfs 1.18
 
-lfs-gtm now needs django-lfs 1.18, which shows the cookie consent banner itself. Remove `lfs_cookie_consent` from
+lfs-gtm now needs django-lfs 1.18.1, which shows the cookie consent banner itself. Remove `lfs_cookie_consent` from
 `INSTALLED_APPS` and lfs-cookie-consent from your requirements (django-lfs 1.18 refuses to start while it is installed,
 check `lfs.cookie_consent.E002`), and remove the banner lines from templates based on the default theme; the default
 theme includes the banner itself.
